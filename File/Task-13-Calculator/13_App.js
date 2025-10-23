@@ -1,0 +1,13 @@
+// src/App.js
+import React from "react";
+import Calculator from "./Calculator"; // import component
+
+function App() {
+  return (
+    <div>
+      <Calculator />
+    </div>
+  );
+}
+
+export default App;

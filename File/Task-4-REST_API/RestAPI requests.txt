@@ -1,0 +1,12 @@
+
+Method	requests					action
+GET	http://127.0.0.1:8000/		-> home page of API
+GET	http://localhost:8000/list	-> list of students in Students.json
+POST	http://localhost:8000/?name=john&roll=100  ->insert in Students.json
+PUT	http://localhost:8000/?roll=102&name=poorvi&branch=it&year=4&cgpa=9.1 ->update
+DELETE	http://localhost:6000/?roll=100		   ->delete 
+
+
+
+
+http://localhost:8000/?roll=102&name=poorvi&branch=it&year=4&cgpa=9.1

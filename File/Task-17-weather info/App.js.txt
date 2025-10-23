@@ -1,0 +1,14 @@
+// App.js
+import React from "react";
+import WeatherChart from "./WeatherChart";
+
+const App = () => {
+  return (
+    <div className="App">
+      <h1>Weather Information</h1>
+      <WeatherChart />
+    </div>
+  );
+};
+
+export default App;

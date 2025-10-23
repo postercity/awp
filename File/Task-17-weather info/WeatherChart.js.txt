@@ -1,0 +1,97 @@
+// WeatherChart.js
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Line } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from "chart.js";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+const API_KEY = "YOUR_OPENWEATHERMAP_API_KEY"; // Replace with your OpenWeatherMap API key
+const CITY = "London";
+
+const WeatherChart = () => {
+  const [currentTemp, setCurrentTemp] = useState(null);
+  const [historicalData, setHistoricalData] = useState(null);
+
+  useEffect(() => {
+    const fetchWeather = async () => {
+      try {
+        // Fetch current weather data
+        const currentRes = await axios.get(
+          `https://api.openweathermap.org/data/2.5/weather?q=${CITY}&units=metric&appid=${API_KEY}`
+        );
+        setCurrentTemp(currentRes.data.main.temp);
+
+        // Fetch historical weather data (past 5 days)
+        const { lat, lon } = currentRes.data.coord;
+        const historicalTemps = [];
+
+        for (let i = 1; i <= 5; i++) {
+          const dt = Math.floor(Date.now() / 1000) - i * 86400; // timestamp for each previous day
+          const historicalRes = await axios.get(
+            `https://api.openweathermap.org/data/2.5/onecall/timemachine?lat=${lat}&lon=${lon}&dt=${dt}&units=metric&appid=${API_KEY}`
+          );
+          const dayTemp = historicalRes.data.current.temp;
+          historicalTemps.push({
+            date: new Date(dt * 1000).toLocaleDateString(),
+            temp: dayTemp,
+          });
+        }
+        setHistoricalData(historicalTemps.reverse());
+      } catch (error) {
+        console.error("Error fetching weather data", error);
+      }
+    };
+
+    fetchWeather();
+  }, []);
+
+  const data = {
+    labels: historicalData ? historicalData.map((d) => d.date) : [],
+    datasets: [
+      {
+        label: "Temperature (°C)",
+        data: historicalData ? historicalData.map((d) => d.temp) : [],
+        fill: false,
+        backgroundColor: "blue",
+        borderColor: "blue",
+      },
+    ],
+  };
+
+  return (
+    <div>
+      <h2>Weather in {CITY}</h2>
+      {currentTemp !== null ? (
+        <p>Current Temperature: {currentTemp} °C</p>
+      ) : (
+        <p>Loading current temperature...</p>
+      )}
+
+      {historicalData ? (
+        <Line data={data} />
+      ) : (
+        <p>Loading historical data...</p>
+      )}
+    </div>
+  );
+};
+
+export default WeatherChart;
